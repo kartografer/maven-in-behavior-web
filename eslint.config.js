@@ -1,50 +1,38 @@
-const { FlatCompat } = require('@eslint/eslintrc')
+// @ts-check
+const tseslint = require('typescript-eslint')
+const angular = require('angular-eslint')
 
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-})
-
-module.exports = [
+module.exports = tseslint.config(
   {
-    ignores: ['projects/**/*'],
+    files: ['**/*.ts'],
+    extends: [...angular.configs.tsRecommended],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
+        {
+          type: 'attribute',
+          prefix: 'app',
+          style: 'camelCase',
+        },
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        {
+          type: 'element',
+          prefix: 'app',
+          style: 'kebab-case',
+        },
+      ],
+      '@angular-eslint/prefer-standalone': 'off',
+      // AppComponent keeps its state in plain fields, which OnPush would not
+      // pick up. Re-enable once it uses signals.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+    },
   },
-  ...compat.config({
-    overrides: [
-      {
-        files: ['*.ts'],
-        parserOptions: {
-          project: ['tsconfig.json'],
-          createDefaultProgram: true,
-        },
-        extends: [
-          'plugin:@angular-eslint/recommended',
-          'plugin:@angular-eslint/template/process-inline-templates',
-        ],
-        rules: {
-          '@angular-eslint/directive-selector': [
-            'error',
-            {
-              type: 'attribute',
-              prefix: 'app',
-              style: 'camelCase',
-            },
-          ],
-          '@angular-eslint/component-selector': [
-            'error',
-            {
-              type: 'element',
-              prefix: 'app',
-              style: 'kebab-case',
-            },
-          ],
-          '@angular-eslint/prefer-standalone': 'off',
-        },
-      },
-      {
-        files: ['*.html'],
-        extends: ['plugin:@angular-eslint/template/recommended'],
-        rules: {},
-      },
-    ],
-  }),
-]
+  {
+    files: ['**/*.html'],
+    extends: [...angular.configs.templateRecommended],
+    rules: {},
+  }
+)
