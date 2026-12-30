@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest'
 import { Router } from '@angular/router'
 import { RouterTestingModule } from '@angular/router/testing'
 import { routes } from './app-routing.module'
@@ -31,21 +32,21 @@ const content = (): WebsiteContent => ({
 })
 
 describe('Maven website editor', () => {
-  let website: jasmine.SpyObj<WebsiteContentService>
+  let website: MockedObject<WebsiteContentService>
   beforeEach(async () => {
-    website = jasmine.createSpyObj('WebsiteContentService', [
-      'load',
-      'loadPublished',
-      'signIn',
-      'signOut',
-      'update',
-      'uploadPhoto',
-    ])
-    website.load.and.resolveTo(content())
-    website.loadPublished.and.resolveTo(null)
-    website.signIn.and.resolveTo()
-    website.signOut.and.resolveTo()
-    website.update.and.callFake(async (current, change) => {
+    website = {
+      load: vi.fn().mockName('WebsiteContentService.load'),
+      loadPublished: vi.fn().mockName('WebsiteContentService.loadPublished'),
+      signIn: vi.fn().mockName('WebsiteContentService.signIn'),
+      signOut: vi.fn().mockName('WebsiteContentService.signOut'),
+      update: vi.fn().mockName('WebsiteContentService.update'),
+      uploadPhoto: vi.fn().mockName('WebsiteContentService.uploadPhoto'),
+    } as unknown as MockedObject<WebsiteContentService>
+    website.load.mockResolvedValue(content())
+    website.loadPublished.mockResolvedValue(null)
+    website.signIn.mockResolvedValue()
+    website.signOut.mockResolvedValue()
+    website.update.mockImplementation(async (current, change) => {
       const next = structuredClone(current)
       change(next)
       return next
@@ -71,7 +72,7 @@ describe('Maven website editor', () => {
     const data = content()
     data.staff[0].description = 'A long biography sentence. '.repeat(60)
     data.staff[1].description = 'Short biography.'
-    website.load.and.resolveTo(data)
+    website.load.mockResolvedValue(data)
     const fixture = await setup(false)
     document.body.append(fixture.nativeElement) // real layout for measuring
     fixture.detectChanges()
@@ -109,13 +110,13 @@ describe('Maven website editor', () => {
     expect(fixture.nativeElement.textContent).not.toContain(
       'Thoughtful support'
     )
-    expect(fixture.componentInstance.editing).toBeFalse()
+    expect(fixture.componentInstance.editing).toBe(false)
     expect(fixture.nativeElement.querySelector('.adminbar')).toBeNull()
   })
   it('shows the edit button only on /cms and still requires sign-in', async () => {
     const fixture = await setup()
     expect(fixture.nativeElement.querySelector('button.edit')).not.toBeNull()
-    expect(fixture.componentInstance.editing).toBeFalse()
+    expect(fixture.componentInstance.editing).toBe(false)
     expect(website.signIn).not.toHaveBeenCalled()
     await fixture.componentInstance.startEditing()
     fixture.detectChanges()
@@ -123,7 +124,7 @@ describe('Maven website editor', () => {
     expect(fixture.nativeElement.querySelector('.adminbar')).not.toBeNull()
     await TestBed.inject(Router).navigateByUrl('/')
     fixture.detectChanges()
-    expect(fixture.componentInstance.editing).toBeFalse()
+    expect(fixture.componentInstance.editing).toBe(false)
     expect(fixture.nativeElement.querySelector('button.edit')).toBeNull()
     expect(fixture.nativeElement.querySelector('.adminbar')).toBeNull()
   })
@@ -131,16 +132,16 @@ describe('Maven website editor', () => {
     const fixture = await setup(false)
     await fixture.componentInstance.startEditing()
     expect(website.signIn).not.toHaveBeenCalled()
-    expect(fixture.componentInstance.editing).toBeFalse()
+    expect(fixture.componentInstance.editing).toBe(false)
   })
   it('does not unlock editing when sign-in is denied, and says why in the header', async () => {
     const fixture = await setup()
     const app = fixture.componentInstance
-    spyOn(console, 'error')
-    website.signIn.and.rejectWith(new Error('Wrong account'))
+    vi.spyOn(console, 'error').mockReturnValue(undefined)
+    website.signIn.mockRejectedValue(new Error('Wrong account'))
     await app.startEditing()
     fixture.detectChanges()
-    expect(app.editing).toBeFalse()
+    expect(app.editing).toBe(false)
     expect(app.error).toBe('Wrong account')
     const alert = fixture.nativeElement.querySelector('header [role="alert"]')
     expect(alert?.textContent.trim()).toBe('Wrong account')
@@ -162,7 +163,7 @@ describe('Maven website editor', () => {
   it('removes only the selected staff member', async () => {
     const app = (await setup()).componentInstance
     await app.startEditing()
-    spyOn(window, 'confirm').and.returnValue(true)
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
     await app.deleteItem('staff', app.content.staff[0])
     expect(app.content.staff.map((item) => item.id)).toEqual(['two'])
     expect(app.content.insurance.length).toBe(1)
@@ -171,7 +172,7 @@ describe('Maven website editor', () => {
     const data = content()
     data.contactText = 'Call us.'
     data.contactAddress = '1 Main St.'
-    website.load.and.resolveTo(data)
+    website.load.mockResolvedValue(data)
     const fixture = await setup()
     const text = (id: string) =>
       fixture.nativeElement.querySelector(id)?.innerText ?? null
@@ -272,12 +273,12 @@ describe('Maven website editor', () => {
       fixture.nativeElement.querySelector(
         '[aria-label="Move First person earlier"]'
       ).disabled
-    ).toBeTrue()
+    ).toBe(true)
     expect(
       fixture.nativeElement.querySelector(
         '[aria-label="Move Second person later"]'
       ).disabled
-    ).toBeTrue()
+    ).toBe(true)
     await TestBed.inject(Router).navigateByUrl('/')
     fixture.detectChanges()
     expect(
@@ -291,10 +292,10 @@ describe('Maven website editor', () => {
   it('keeps the displayed order on save failure and allows retrying', async () => {
     const app = (await setup()).componentInstance
     await app.startEditing()
-    website.update.and.rejectWith(new Error('Save failed'))
+    website.update.mockRejectedValue(new Error('Save failed'))
     await app.moveStaff(app.content.staff[0], 1)
     expect(app.content.staff.map((item) => item.id)).toEqual(['one', 'two'])
-    expect(app.reorderingStaff).toBeFalse()
+    expect(app.reorderingStaff).toBe(false)
     expect(app.error).toBe('Save failed')
   })
 })
