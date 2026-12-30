@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "build:prod": "ng build --configuration production",
-    "test": "ng test --watch=false --browsers=ChromeHeadlessCI",
+    "test": "ng test --watch=false --browsers=chromiumHeadless",
     "lint": "ng lint",
     "prepare": "husky",
     "pretty:staged": "pretty-quick --staged"
@@ -37,24 +37,18 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@angular/language-service": "^22.3.4",
-    "@types/jasmine": "~5.1.12",
     "@types/node": "^26.6.12",
     "@typescript-eslint/eslint-plugin": "^8.46.1",
     "@typescript-eslint/parser": "^8.46.1",
+    "@vitest/browser-playwright": "^5.1.2",
     "angular-eslint": "^22.9.0",
     "eslint": "^9.39.1",
     "husky": "^9.1.7",
-    "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~5.12.0",
-    "karma": "~6.4.4",
-    "karma-chrome-launcher": "^3.2.0",
-    "karma-coverage": "^2.2.1",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "^2.1.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.6.2",
     "pretty-quick": "^4.2.2",
-    "puppeteer": "^24.6.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.79.0"
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.0.0"
   }
 }
