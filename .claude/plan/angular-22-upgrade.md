@@ -1,7 +1,7 @@
 # Plan: Angular 22 Upgrade
 
 - **Reviewed:** 2026-12-30
-- **Status:** Approved 2026-12-30, in progress. Every step was trialled in a throwaway clone of `origin/main` (`010871c`).
+- **Status:** Steps 0–5 implemented 2026-12-30. Still to do: the manual CMS check. Step 4 needed no changes, since Firebase 13 already brought the audit to 0. Every step was trialled in a throwaway clone of `origin/main` (`010871c`).
 - **Branch:** `chore/angular-22-upgrade` (from `main`)
 - **Model:** [rg-foundations-web PR #101](https://github.com/kartografer/rg-foundations-web/pull/101) (Angular 20 → 22, merged)
 - **Related:** follows [`angular-upgrade.md`](angular-upgrade.md) (Angular 21). This covers its "Later: Angular 22" and "Karma → Vitest" items.
