@@ -13,6 +13,7 @@ Welcome to the Maven in Behavior website repository. This project contains the p
 - [Development Workflow](#development-workflow)
 - [CI/CD Pipeline](#cicd-pipeline)
 - [Deployment](#deployment)
+- [Updating Angular](#updating-angular)
 - [Troubleshooting](#troubleshooting)
 
 ## Project Overview
@@ -26,12 +27,12 @@ This is a single-page Angular application for Maven in Behavior. The site presen
 
 ## Technology Stack
 
-- Framework: Angular 20
-- Language: TypeScript 5.9
+- Framework: Angular 22
+- Language: TypeScript 6
 - Styling: SCSS + UIKit classes
 - Hosting: Firebase Hosting
-- Build Tool: Angular CLI 20
-- Testing: Jasmine + Karma
+- Build Tool: Angular CLI 22
+- Testing: Vitest in headless Chromium (Playwright)
 - Linting: ESLint with Angular ESLint
 - Formatting/Hooks: Prettier + Husky pre-commit hook
 
@@ -39,7 +40,7 @@ This is a single-page Angular application for Maven in Behavior. The site presen
 
 Before starting, install:
 
-- Node.js 24.x (matches CI)
+- Node.js 24.15 or later (CI uses the latest 24.x)
 - npm 11+
 - Git
 
@@ -56,7 +57,8 @@ git --version
 ### 1) Install dependencies
 
 ```bash
-npm install
+npm ci
+npx playwright install --only-shell chromium # browser for the unit tests
 ```
 
 ### 2) Start development server
@@ -85,15 +87,9 @@ App runs at `http://localhost:4200`.
 
 ### Test
 
-| Command    | Description                       |
-| ---------- | --------------------------------- |
-| `npm test` | Run unit tests in headless Chrome |
-
-### Deploy
-
-| Command                 | Description                                                |
-| ----------------------- | ---------------------------------------------------------- |
-| `npm run deploy:github` | Deploy static build to GitHub Pages with `/web/` base href |
+| Command    | Description                         |
+| ---------- | ----------------------------------- |
+| `npm test` | Run unit tests in headless Chromium |
 
 ### Formatting
 
@@ -152,10 +148,14 @@ GitHub Actions workflow is defined in `.github/workflows/node.js.yml`.
 - Production artifacts are generated at `dist/web`
 - Live deployment is handled by GitHub Actions using `FirebaseExtended/action-hosting-deploy`
 
+## Updating Angular
+
+Angular packages must be updated together. For a major version, use `ng update` so its migrations run. Dependabot groups the smaller updates and skips Angular majors.
+
 ## Troubleshooting
 
-- If dependencies fail to install, remove `node_modules` and `package-lock.json`, then run `npm install`.
-- If Chrome test startup fails locally, rerun with a clean install and ensure Puppeteer downloaded its browser.
+- If dependencies fail to install, check the Node.js version, then remove `node_modules` and run `npm ci`.
+- If the tests can't find a browser, run `npx playwright install --only-shell chromium`.
 - If lint fails unexpectedly after dependency upgrades, run `npm install` and re-run `npm run lint`.
 
 ## Brand refresh and owner editor
